@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3 class="mb-3">Dashboard (Aggregation từ <code>sample_mflix.movies</code>)</h3>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5 class="mb-3">Top Genres (by count)</h5>
+      <canvas id="chartGenres"></canvas>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5 class="mb-3">Average Rating per Year (2000–2025)</h5>
+      <canvas id="chartAvgYear"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card p-3">
+      <h5 class="mb-3">Top Rated Movies (votes ≥ 1000)</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr><th>#</th><th>Title</th><th>Year</th><th>Rating</th></tr>
+          </thead>
+          <tbody>
+            {% for m in top_rated %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ m.title }}</td>
+              <td>{{ m.year or "-" }}</td>
+              <td>{{ m.rating }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <a class="btn btn-outline-primary btn-sm" href="/movies">Quản lý Movies</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const topGenres = {{ top_genres|tojson }};
+  const avgByYear = {{ avg_by_year|tojson }};
+
+  window.renderGenresBar("chartGenres", topGenres);
+  window.renderAvgRatingLine("chartAvgYear", avgByYear);
+</script>
+{% endblock %}

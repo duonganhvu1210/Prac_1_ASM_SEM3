@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3 class="mb-3">Movies (CRUD)</h3>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo tiêu đề..."/>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary">Tìm</button>
+    <a class="btn btn-outline-secondary" href="/movies">Reset</a>
+  </div>
+</form>
+
+<div class="card p-3 mb-4">
+  <h5 class="mb-3">Thêm mới</h5>
+  <form id="formCreate" class="row g-2">
+    <div class="col-md-3">
+      <input class="form-control" name="title" placeholder="Title" required/>
+    </div>
+    <div class="col-md-2">
+      <input class="form-control" name="year" placeholder="Year" type="number"/>
+    </div>
+    <div class="col-md-3">
+      <input class="form-control" name="genres" placeholder="Genres (comma separated)"/>
+    </div>
+    <div class="col-md-2">
+      <input class="form-control" name="rating" placeholder="IMDb Rating" type="number" step="0.1"/>
+    </div>
+    <div class="col-md-2">
+      <input class="form-control" name="votes" placeholder="Votes" type="number"/>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-success">Thêm</button>
+    </div>
+  </form>
+</div>
+
+<div class="card p-3">
+  <div class="d-flex align-items-center justify-content-between">
+    <h5 class="mb-3">Danh sách</h5>
+    <small class="text-muted">Total: {{ total }}</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th><th>Year</th><th>Genres</th><th>Rating</th><th style="width:210px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tblBody">
+      {% for m in items %}
+        <tr data-id="{{ m._id }}">
+          <td><input class="form-control form-control-sm" value="{{ m.title }}" data-field="title"/></td>
+          <td><input class="form-control form-control-sm" value="{{ m.year or '' }}" data-field="year" type="number"/></td>
+          <td><input class="form-control form-control-sm" value="{{ (m.genres or [])|join(', ') }}" data-field="genres"/></td>
+          <td><input class="form-control form-control-sm" value="{{ m.imdb.rating if m.imdb and m.imdb.rating is defined else '' }}" data-field="rating" type="number" step="0.1"/></td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-primary btn-save">Cập nhật</button>
+              <button class="btn btn-outline-danger btn-del">Xoá</button>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-2">
+    {% if page > 1 %}
+      <a class="btn btn-outline-secondary btn-sm" href="/movies?page={{ page-1 }}&q={{ q }}">« Prev</a>
+    {% endif %}
+    {% if page*limit < total %}
+      <a class="btn btn-outline-secondary btn-sm" href="/movies?page={{ page+1 }}&q={{ q }}">Next »</a>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  window.initCRUD();
+</script>
+{% endblock %}
